@@ -225,26 +225,8 @@ export default function Home() {
   const [inputExpanded, setInputExpanded] = useState(false)
   const [deferredPrompt, setDeferredPrompt] = useState(null)
   const [showInstallButton, setShowInstallButton] = useState(false)
-  const [pwaDebugInfo, setPwaDebugInfo] = useState("")
-  const [isStandalone, setIsStandalone] = useState(false)
 
   useEffect(() => {
-    const checkPWAStatus = () => {
-      const isStandaloneMode =
-        window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true
-      setIsStandalone(isStandaloneMode)
-
-      let debugInfo = `PWA Status:\n`
-      debugInfo += `- Standalone mode: ${isStandaloneMode}\n`
-      debugInfo += `- Service Worker supported: ${"serviceWorker" in navigator}\n`
-      debugInfo += `- User Agent: ${navigator.userAgent.includes("iPhone") ? "iPhone" : navigator.userAgent.includes("Android") ? "Android" : "Desktop"}\n`
-
-      setPwaDebugInfo(debugInfo)
-      console.log("[v0] PWA Debug Info:", debugInfo)
-    }
-
-    checkPWAStatus()
-
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
         .register("/api/sw.js") // Updated service worker URL to use route handler
@@ -257,27 +239,18 @@ export default function Home() {
     }
 
     const handleBeforeInstallPrompt = (e) => {
-      console.log("[v0] beforeinstallprompt event fired")
       e.preventDefault()
       setDeferredPrompt(e)
       setShowInstallButton(true)
     }
 
     const handleAppInstalled = () => {
-      console.log("[v0] App installed successfully")
       setShowInstallButton(false)
       setDeferredPrompt(null)
-      setIsStandalone(true)
     }
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
     window.addEventListener("appinstalled", handleAppInstalled)
-
-    setTimeout(() => {
-      if (!showInstallButton && !isStandalone) {
-        console.log("[v0] Install prompt not shown after 3 seconds - may need manual installation")
-      }
-    }, 3000)
 
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
@@ -358,12 +331,6 @@ export default function Home() {
             🎶 Reconhecedor de Cifras <span className="text-red-500">🦋</span>
           </h1>
           <p className="text-muted-foreground">Cole sua música com cifras e letras para organizá-las automaticamente</p>
-          {process.env.NODE_ENV === "development" && (
-            <details className="text-xs text-left bg-gray-100 p-2 rounded">
-              <summary>Debug PWA Info</summary>
-              <pre>{pwaDebugInfo}</pre>
-            </details>
-          )}
         </div>
 
         <Card>
